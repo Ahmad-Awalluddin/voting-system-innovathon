@@ -1,0 +1,18 @@
+[2025-11-13 17:16:08] node:internal/modules/cjs/loader:1386
+[2025-11-13 17:16:08]   throw err;
+[2025-11-13 17:16:08]   ^
+[2025-11-13 17:16:08] 
+[2025-11-13 17:16:08] Error: Cannot find module 'C:\Users\NURATIQAH\OneDrive\Desktop\Astro Innovathon (finalize)\public\app.js'
+[2025-11-13 17:16:08]     at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+[2025-11-13 17:16:08]     at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+[2025-11-13 17:16:08]     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+[2025-11-13 17:16:08]     at Function._load (node:internal/modules/cjs/loader:1192:37)
+[2025-11-13 17:16:08]     at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+[2025-11-13 17:16:08]     at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+[2025-11-13 17:16:08]     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+[2025-11-13 17:16:08]     at node:internal/main/run_main_module:36:49 {
+[2025-11-13 17:16:08]   code: 'MODULE_NOT_FOUND',
+[2025-11-13 17:16:08]   requireStack: []
+[2025-11-13 17:16:08] }
+[2025-11-13 17:16:08] 
+[2025-11-13 17:16:08] Node.js v22.19.0

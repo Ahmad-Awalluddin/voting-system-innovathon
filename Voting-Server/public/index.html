@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voting Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Include Font Awesome -->
+    <link rel="stylesheet" href="library/fontawesome/css/all.min.css">
+    <link rel="icon" type="image/png" href="robot.png">
+</head>
+<body>
+    <div class="header">
+        <img src="astro-logo.png" alt="Astro Logo" class="logo">
+        <h1>INNOVATHON VOTING SYSTEM</h1>
+        <img src="mindnrobotics.png" alt="Mindnrobotics Logo" class="logo">
+    </div>
+    <div class="dashboard">
+        <div class="voters">
+            <div id="participant-selector">
+                <div id="selectedParticipant">Select a Participant</div>
+            </div>
+            <div id="outputGrid"></div>
+        </div>
+        <div class="center">
+            <h1>Total Votes</h1>
+            <div id="totalVotes">0</div>
+            <button id="selectParticipantButton">Select Participant</button>
+            <button id="resetButton">Reset Votes</button>
+            <button id="pattern1">Light Pattern 1</button>
+            <button id="pattern2">Light Pattern 2</button>
+            <button id="pattern3">Light Pattern 3</button>
+            <button id="pattern4">random Pattern 4</button>
+           <!-- <button id="pattern5">Light Pattern 5</button> -->
+            <button class="stopPattern" id="stopPatternid">Stop Pattern</button>
+            
+
+
+            <!-- Add this below the reset button -->
+            <div id="timeDisplay" class="time-display"></div>
+            
+        </div>
+        <div class="graph">
+            <canvas id="voteChart"></canvas>
+            <button class="set-all-high" id="set-all-high">On all end row light</button>
+            <button id="random-Output">random-Output</button>
+            <button class="buttonMaster" id="latchingButton">Master Off</button>
+            <button id="captureBtn">Capture Screen</button>
+        </div>
+    </div>
+
+    <!-- Modal for participant selection -->
+    <div id="participantModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Select a Participant</h2>
+            <ul id="participantList">
+                <!-- Participant list items will go here -->
+            </ul>
+        </div>
+    </div>
+    <script src="library/html2canvas.min.js"></script>
+    <script src="library/axios.min.js"></script>
+    <script src="library/chart.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js" defer></script>
+    <script type="module" src="script2.js" defer></script>
+</body>
+</html>

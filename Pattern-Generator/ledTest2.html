@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LED Pattern Recorder</title>
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: sans-serif;
+    padding: 20px;
+  }
+  .groups {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0 20px;
+  }
+  .group.left .row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 5px 0;
+  }
+  .group.right .row {
+    display: flex;
+    justify-content: flex-start;
+    margin: 5px 0;
+  }
+  .led {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background-color: #444;
+    margin: 3px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .led.on {
+    background-color: #0f0;
+  }
+  button {
+    margin: 5px;
+    padding: 10px 15px;
+  }
+  #frameIndicator {
+    margin: 10px;
+    font-weight: bold;
+  }
+  #playSpeed {
+    width: 60px;
+  }
+</style>
+</head>
+<body>
+
+<div class="groups">
+  <div class="group left" id="group1"></div>
+  <div class="group right" id="group2"></div>
+</div>
+
+<div id="frameIndicator">Frame: 0 / 0</div>
+
+<div>
+  <button id="prevFrame">Prev Frame</button>
+  <button id="nextFrame">Next Frame</button>
+  <button id="addFrame">Add Frame</button>
+  <button id="captureFrame">Capture</button>
+  <button id="deleteFrame">Delete Frame</button>
+  <button id="deleteAllFrames">Delete All Frames</button>
+  <button id="resetLEDs">Reset LEDs</button>
+  <button id="playFrames">Play</button>
+  <button id="stopFrames">Stop</button>
+  <button id="exportJSON">Export JSON</button>
+  <button id="importJSON">Import JSON</button>
+  <input type="file" id="importFile" accept=".json" style="display:none">
+</div>
+
+<div>
+  Playback speed (ms per frame): <input type="number" id="playSpeed" value="500" min="50">
+</div>
+
+<script>
+const group1 = document.getElementById("group1");
+const group2 = document.getElementById("group2");
+const layout = [6,6,9,9,10,10];
+let frames = [];
+let currentFrame = 0;
+let playInterval = null;
+
+const group1Rows = [];
+const group2Rows = [];
+
+// Create LEDs
+layout.forEach((count, rowIndex) => {
+  const row1 = createRow(count, group1);
+  const row2 = createRow(count, group2, row1, true);
+  group1Rows.push(row1);
+  group2Rows.push(row2);
+});
+
+function createRow(count, group, mirrorRow=null, isMirror=false) {
+  const row = document.createElement("div");
+  row.className = "row";
+  for(let i=0; i<count; i++) {
+    const led = document.createElement("div");
+    led.className = "led";
+    led.addEventListener("click", () => {
+      const isOn = led.classList.toggle("on");
+      if(mirrorRow && !isMirror) {
+        mirrorRow.children[i].classList.toggle("on", isOn);
+      }
+    });
+    row.appendChild(led);
+  }
+  group.appendChild(row);
+  return row;
+}
+
+function resetLEDs() {
+  group1Rows.forEach(row => Array.from(row.children).forEach(led => led.classList.remove("on")));
+  group2Rows.forEach(row => Array.from(row.children).forEach(led => led.classList.remove("on")));
+}
+
+function captureFrame() {
+  const frame = [];
+  group1Rows.forEach(row => Array.from(row.children).forEach(led => frame.push(led.classList.contains("on") ? 1 : 0)));
+  group2Rows.forEach(row => Array.from(row.children).forEach(led => frame.push(led.classList.contains("on") ? 1 : 0)));
+  console.log(frame);
+  return frame;
+}
+
+function loadFrame(frameIndex) {
+  resetLEDs();
+  if (frames[frameIndex]) {
+    const frame = frames[frameIndex];
+    let idx = 0;
+    group1Rows.forEach(row => Array.from(row.children).forEach(led => { if(frame[idx]) led.classList.add("on"); idx++; }));
+    group2Rows.forEach(row => Array.from(row.children).forEach(led => { if(frame[idx]) led.classList.add("on"); idx++; }));
+  }
+  updateFrameIndicator();
+}
+
+function updateFrameIndicator() {
+  document.getElementById("frameIndicator").innerText = `Frame: ${frames.length ? currentFrame + 1 : 0} / ${frames.length}`;
+}
+
+// Convert binary array to 32-digit padded hex string
+function frameToHexString(frame) {
+  // Make a copy of the frame
+  const extendedFrame = frame.slice();
+
+  // Add 28 zeros to reach 128 bits
+  for (let i = 0; i < 28; i++) {
+    extendedFrame.push(0);
+  }
+
+  extendedFrame[102] = extendedFrame[12];
+  extendedFrame[12] = 0;
+  extendedFrame[103] = extendedFrame[20];
+  extendedFrame[107] = extendedFrame[74];
+  extendedFrame[104] = extendedFrame[78];
+  extendedFrame[105] = extendedFrame[79];
+  extendedFrame[106] = extendedFrame[93];
+  extendedFrame[111] = extendedFrame[27];
+
+  // Flip the array
+  const flipped = extendedFrame.reverse();
+
+  // Join into a binary string
+  const binStr = flipped.join('');
+
+  // Convert to hex
+  const hexValue = BigInt('0b' + binStr).toString(16).toUpperCase();
+
+  // Pad to 32 hex characters
+  return hexValue.padStart(32, '0');
+}
+
+
+// Convert hex string back to binary array
+function hexStringToFrame(hexStr, length = 100) {
+  let binStr = BigInt('0x' + hexStr).toString(2).padStart(length, '0');
+  return binStr.split('').reverse().map(b => parseInt(b));
+}
+
+// Add frame 
+document.getElementById("addFrame").addEventListener("click", () => {
+  frames.push(captureFrame());
+  currentFrame = frames.length - 1;
+  loadFrame(currentFrame);
+});
+
+// Capture frame into current slot
+document.getElementById("captureFrame").addEventListener("click", () => {
+  if (frames.length === 0) {
+    frames.push(captureFrame());
+    currentFrame = 0;
+  } else {
+    frames[currentFrame] = captureFrame();
+  }
+  loadFrame(currentFrame);
+});
+
+// Delete current frame
+document.getElementById("deleteFrame").addEventListener("click", () => {
+  if (frames.length > 0) {
+    frames.splice(currentFrame, 1);
+    if (currentFrame >= frames.length) currentFrame = frames.length - 1;
+    if (currentFrame >= 0) loadFrame(currentFrame);
+    else { resetLEDs(); updateFrameIndicator(); }
+  }
+});
+
+// Delete all frames
+document.getElementById("deleteAllFrames").addEventListener("click", () => {
+  frames = [];
+  currentFrame = 0;
+  resetLEDs();
+  updateFrameIndicator();
+});
+
+// Prev / Next frame
+document.getElementById("prevFrame").addEventListener("click", () => {
+  if(currentFrame > 0) { currentFrame--; loadFrame(currentFrame); }
+});
+document.getElementById("nextFrame").addEventListener("click", () => {
+  if(currentFrame < frames.length - 1) { currentFrame++; loadFrame(currentFrame); }
+});
+
+// Reset LEDs
+document.getElementById("resetLEDs").addEventListener("click", resetLEDs);
+
+// Export JSON
+document.getElementById("exportJSON").addEventListener("click", () => {
+  const exportData = frames.map(f => frameToHexString(f));
+  const dataStr = JSON.stringify(exportData, null, 2);
+  const blob = new Blob([dataStr], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "led_frames_hex.json";
+  a.click();
+});
+
+// Import JSON
+document.getElementById("importJSON").addEventListener("click", () => {
+  document.getElementById("importFile").click();
+});
+
+document.getElementById("importFile").addEventListener("change", (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (Array.isArray(imported)) {
+        frames = imported.map(hex => hexStringToFrame(hex, 100));
+        currentFrame = 0;
+        if (frames.length > 0) loadFrame(0);
+        else resetLEDs();
+      } else {
+        alert("Invalid JSON format. Must be an array of hex strings.");
+      }
+    } catch (err) {
+      alert("Error reading JSON: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+});
+
+// Play frames
+document.getElementById("playFrames").addEventListener("click", () => {
+  if(frames.length === 0) return;
+  let speed = parseInt(document.getElementById("playSpeed").value) || 500;
+  let idx = 0;
+  if(playInterval) clearInterval(playInterval);
+  playInterval = setInterval(() => {
+    currentFrame = idx;
+    loadFrame(idx);
+    idx++;
+    if(idx >= frames.length) idx = 0;
+  }, speed);
+});
+
+// Stop playback
+document.getElementById("stopFrames").addEventListener("click", () => {
+  clearInterval(playInterval);
+  playInterval = null;
+});
+</script>
+
+</body>
+</html>

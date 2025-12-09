@@ -1,0 +1,272 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #ddd;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 20px;
+    background-color: #f0f0f0;
+}
+
+.header h1 {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+    margin: 0;
+}
+
+.logo {
+    height: 50px;
+    margin: 10px 20px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 2fr 1fr 2fr;
+    grid-template-rows: 1fr;
+    gap: 20px;
+    background-color: #f0f0f0;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 1200px;
+    margin-top: 20px;
+}
+
+.voters {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+#outputGrid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+    gap: 10px;
+}
+
+.output {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.output .fa-user {
+    font-size: 24px;
+    color: #ccc;
+}
+
+.center {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background-color: #eee;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+#totalVotes {
+    font-size: 72px;
+    margin: 20px 0;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 16px;
+    background-color: #e74c3c;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 10px 0;
+}
+
+button:hover {
+    background-color: #c0392b;
+}
+
+.patterns {
+    margin-top: 20px;
+}
+
+.patterns button {
+    background-color: #f1c40f;
+    color: #000;
+}
+
+.patterns button:hover {
+    background-color: #f39c12;
+}
+
+.graph {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.buttonMaster {
+    background-color: #c0392b;
+    border: none;
+    color: white;
+    padding: 40px 25px;
+    text-align: center;
+    display: inline-block;
+    font-size: 16px;
+    margin: 180px 0 0 50px;
+    border-radius: 50px;
+    box-shadow: 0 20px #999;
+    transition: all 0.5s ease;
+    user-select: none;
+}
+
+.set-all-high {
+    position: relative;
+    top: 120px; /* move down */
+    left: 25px; /* move right */
+}
+
+#random-Output {
+    position: relative;
+    top: 150px; /* move down */
+    left: 25px; /* move right */
+}
+
+.buttonMaster:hover {
+    background-color: #c0392b;
+}
+
+.buttonMaster:active,
+.pressed {
+    background-color: #c0392b;
+    box-shadow: 0 5px #666;
+    transform: translateY(4px);
+}
+
+.pressedcenterbutton {
+    background-color: #161414;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+}
+
+#selectParticipantButton {
+    padding: 10px 20px;
+    font-size: 16px;
+    background-color: #28a745;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 10px 0;
+}
+
+.stopPattern {
+    background-color: #e74c3c;
+}
+
+#captureBtn {
+    margin-top: 50px; /* moves the button down */
+    margin-left: 47px;
+    
+}
+
+.stopPattern:active {
+    background-color: #d2d5d8;
+}
+
+#selectParticipantButton:hover {
+    background-color: #2980b9;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.4);
+    padding-top: 60px;
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 5% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 500px;
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#participantList {
+    list-style-type: none;
+    padding: 0;
+}
+
+#participantList li {
+    padding: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    border-bottom: 1px solid #ccc;
+}
+
+#participantList li:hover {
+    background-color: #f0f0f0;
+}
+
+#selectedParticipant {
+    margin-top: 10px;
+    margin-bottom: 20px;
+    font-size: 35px;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+}
+
+.time-display {
+    margin-top: 20px;
+    font-size: 18px;
+    text-align: center;
+    color: #333;
+    white-space: nowrap;
+}
